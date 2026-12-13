@@ -6,8 +6,8 @@ knowledge PR.
 ## 1. Install
 
 ```console
-brew install tenex-hq/tap/kaibo
-# or: curl -LsSf https://github.com/tenex-hq/kaibo/releases/latest/download/kaibo-installer.sh | sh
+brew install bissig-grasso/tap/kaibo
+# or: curl -LsSf https://github.com/bissig-grasso/kaibo/releases/latest/download/kaibo-installer.sh | sh
 
 npm install -g @tobilu/qmd@2.8.3
 ```

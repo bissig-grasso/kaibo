@@ -3,7 +3,7 @@ kind: project-index
 title: kaibo
 topology: monorepo
 tracker:
-  at: https://github.com/tenex-hq/kaibo/issues
+  at: https://github.com/bissig-grasso/kaibo/issues
 dep:
   - { id: qmd, at: https://github.com/tobi/qmd, kind: repo, hint: the semantic index kaibo drives; every index-addressing command is built against its CLI contract }
 docs: ./docs

@@ -82,13 +82,13 @@ fill, and the same agent can open the pull request that fills it with
 ## Install
 
 ```console
-brew install tenex-hq/tap/kaibo
+brew install bissig-grasso/tap/kaibo
 ```
 
 Or, on macOS and Linux without Homebrew:
 
 ```console
-curl -LsSf https://github.com/tenex-hq/kaibo/releases/latest/download/kaibo-installer.sh | sh
+curl -LsSf https://github.com/bissig-grasso/kaibo/releases/latest/download/kaibo-installer.sh | sh
 ```
 
 kaibo searches with [qmd](https://github.com/tobi/qmd), on your machine:

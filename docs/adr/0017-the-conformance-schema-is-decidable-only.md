@@ -7,7 +7,7 @@ status: accepted
 **Decided** 2026-09-21
 
 Supersedes decision 10 of the conformance-contracts epic
-([#28](https://github.com/tenex-hq/kaibo/issues/28)), which read "measure the
+([#28](https://github.com/bissig-grasso/kaibo/issues/28)), which read "measure the
 judgment half from the first slice" and explicitly rejected a decidable-only
 first slice.
 
@@ -22,7 +22,7 @@ answers them.
 
 The judgment half was the part harvested from a prototype and the part no
 competitor ships, which is exactly why the epic refused to defer measuring it.
-So it was measured first, as [#33](https://github.com/tenex-hq/kaibo/issues/33),
+So it was measured first, as [#33](https://github.com/bissig-grasso/kaibo/issues/33),
 before the write-back and the hook that only exist to collect its verdicts were
 built.
 
@@ -55,7 +55,7 @@ Three things follow, and are part of this decision:
   governance: it earns its 3.3x only once something downstream *consumes* a
   dropped verdict - a re-ask, a blocked merge, a count a human acts on. Naming
   that consumer is a product call, tracked as
-  [#75](https://github.com/tenex-hq/kaibo/issues/75), and no further arms
+  [#75](https://github.com/bissig-grasso/kaibo/issues/75), and no further arms
   settle it.
 - If judgment is reintroduced, locators are applied **per rule**, not compiled
   uniformly across a standard set. The per-rule signature replicated across

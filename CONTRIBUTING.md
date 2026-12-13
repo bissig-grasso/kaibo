@@ -169,7 +169,7 @@ complete one.
 
 - **`HOMEBREW_TAP_TOKEN` can expire silently.** The Homebrew publish job
   authenticates to a separate, cross-org tap repository
-  (`tenex-hq/homebrew-tap`) with a personal access token that needs
+  (`bissig-grasso/homebrew-tap`) with a personal access token that needs
   `contents:write` on that repo. If the token expires or is revoked, the
   `publish-homebrew-formula` job fails, but the `host` job that creates
   the GitHub Release still succeeds - the release looks complete from the

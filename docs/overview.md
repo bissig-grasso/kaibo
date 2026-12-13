@@ -203,8 +203,8 @@ a different product.
 
 ## What it needs
 
-- `kaibo` itself: `brew install tenex-hq/tap/kaibo`, or the shell installer
-  on the [releases page](https://github.com/tenex-hq/kaibo/releases/latest).
+- `kaibo` itself: `brew install bissig-grasso/tap/kaibo`, or the shell installer
+  on the [releases page](https://github.com/bissig-grasso/kaibo/releases/latest).
 - A git repository for the corpus, public or private.
   [Getting Started](getting-started.md#2-start-a-knowledge-repo) shows the shape.
 - [`gh`](https://cli.github.com/), authenticated with read access to it.

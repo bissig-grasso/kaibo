@@ -17,7 +17,7 @@ and for every user to trust.
 The release tooling emits distribution from the tag. cargo-dist with
 `installers = ["shell", "homebrew"]` produces the release artefacts, the curl
 one-liner and the Homebrew formula from one tag. The tap is the public
-`tenex-hq/homebrew-tap`.
+`bissig-grasso/homebrew-tap`.
 
 ## Consequences
 

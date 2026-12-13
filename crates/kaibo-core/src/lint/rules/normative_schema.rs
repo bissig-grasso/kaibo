@@ -11,7 +11,7 @@
 //!
 //! What this rule deliberately does **not** check: whether a binding page
 //! states exactly one normative claim. That is atomicity, and it is
-//! [#30](https://github.com/tenex-hq/kaibo/issues/30).
+//! [#30](https://github.com/bissig-grasso/kaibo/issues/30).
 
 use super::{LintedFile, Rule, violation};
 use crate::lint::Violation;

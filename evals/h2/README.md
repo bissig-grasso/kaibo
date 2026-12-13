@@ -1,7 +1,7 @@
 # H2: does the compiled rubric beat the same standards as prose?
 
-[#33](https://github.com/tenex-hq/kaibo/issues/33), part of the
-conformance-contracts epic [#28](https://github.com/tenex-hq/kaibo/issues/28).
+[#33](https://github.com/bissig-grasso/kaibo/issues/33), part of the
+conformance-contracts epic [#28](https://github.com/bissig-grasso/kaibo/issues/28).
 
 > **Closed.** Ran 2026-09-20 on two models. It does not. Verdict in
 > [ADR 0017](../../docs/adr/0017-the-conformance-schema-is-decidable-only.md).
