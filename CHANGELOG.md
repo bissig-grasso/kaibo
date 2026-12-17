@@ -4,6 +4,12 @@ All notable changes to kaibo are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-17
+
+### CI
+
+- Upgrade cargo-dist to 0.34.0 for supported macOS runners
+
 ## [0.5.0] - 2026-12-17
 
 ### Bug Fixes
@@ -13,6 +19,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 ### Chores
 
 - GitHub-Organisation heißt bissig-grasso
+- V0.5.0
 
 ### Documentation
 
