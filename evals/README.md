@@ -38,11 +38,11 @@ and 7 are judgement calls about the answer's content and need a grader.
 Caliper needs no install; run it ephemerally with `uvx`:
 
 ```bash
-uvx --from caliper-eval caliper validate evals/activation.eval.yaml
+uvx --from caliper-eval==0.27.5 caliper validate evals/activation.eval.yaml
 
 cargo build --release --locked -p kaibo
-uvx --from caliper-eval caliper run evals/activation.eval.yaml --k 3 --timeout 300
-uvx --from caliper-eval caliper run evals/behaviour.eval.yaml  --k 3 --timeout 300
+uvx --from caliper-eval==0.27.5 caliper run evals/activation.eval.yaml --k 3 --timeout 300
+uvx --from caliper-eval==0.27.5 caliper run evals/behaviour.eval.yaml  --k 3 --timeout 300
 ```
 
 **Build before every `caliper run`.** The [`stubs/kaibo`](stubs/kaibo) shim
@@ -59,10 +59,10 @@ which reads as a pass rate over fewer tasks rather than as a failure.
 
 ### Pinning the model
 
-**Always pass `--model`.** With it omitted, caliper records `model: null` and the
-attempt runs on whatever the local `claude` CLI happens to default to that day -
-the run is unreproducible and not comparable to any other. The flag takes
-`backend:model`:
+**Always pass `--model`.** With it omitted, the attempt runs on whatever the
+local `claude` CLI happens to default to that day. Caliper records the concrete
+model the agent reports, but the default drifts, so the run is not reproducible
+and not comparable to any other. The explicit form is `backend:model`:
 
 ```bash
 --model claude-code:claude-sonnet-5
@@ -70,7 +70,8 @@ the run is unreproducible and not comparable to any other. The flag takes
 --judge-model claude-code:claude-haiku-4-5-20251001   # graded suite only
 ```
 
-The backend prefix matters: a bare alias like `sonnet` is read as a backend name.
+A bare alias like `sonnet` is read as a model on the default `claude-code`
+backend; the explicit `backend:model` form stays recommended.
 
 Activation is a property of the *description* competing for a given model's
 attention, so it is worth running the cheap suite on more than one: the same
@@ -87,8 +88,8 @@ it is "it answered better than the bare agent would have". Run the same spec
 with a skill removed and diff:
 
 ```bash
-uvx --from caliper-eval caliper run evals/behaviour.eval.yaml --k 3 --timeout 300 --ablate query
-uvx --from caliper-eval caliper compare \
+uvx --from caliper-eval==0.27.5 caliper run evals/behaviour.eval.yaml --k 3 --timeout 300 --ablate query
+uvx --from caliper-eval==0.27.5 caliper compare \
   .caliper/results/behaviour/<full-run>.json \
   .caliper/results/behaviour/<ablated-run>.json
 ```
