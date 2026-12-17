@@ -10,7 +10,7 @@
 # the trigger probes in activation.eval.yaml. Run that one on every change; run
 # this one before a release.
 #
-#   uvx --from caliper-eval caliper run evals/behaviour.eval.yaml \
+#   uvx --from caliper-eval==0.27.5 caliper run evals/behaviour.eval.yaml \
 #     --k 3 --timeout 300 --model claude-code:claude-sonnet-5
 
 # Resolved against this spec file's own directory, so this is the copy of the

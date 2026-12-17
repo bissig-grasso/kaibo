@@ -9,7 +9,7 @@
 # preloaded, so `activates:` measures the three descriptions competing against
 # each other rather than one description in isolation.
 #
-#   uvx --from caliper-eval caliper run evals/activation.eval.yaml \
+#   uvx --from caliper-eval==0.27.5 caliper run evals/activation.eval.yaml \
 #     --k 3 --timeout 300 --model claude-code:claude-sonnet-5
 #
 # `--timeout 300` is not optional. A skill that fires still runs its body, and
