@@ -4,12 +4,43 @@ All notable changes to kaibo are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-17
+
+### Bug Fixes
+
+- Narrow the default output to name and topics
+
+### Chores
+
+- GitHub-Organisation heißt bissig-grasso
+
+### Documentation
+
+- Lead with the doctrine problem and a working install
+- Drop the claim that a test holds every guarantee
+- Add a before/after table and a diagram of the loop
+- State what a page is for
+- Send missing grounding to the contributor, not a report
+- Correct what doctrine loads and where missing grounding goes
+- Doctrine loads every non-draft reference page, not only current ones
+- Ask what a page can lose, not only what it lacks
+- Pin caliper-eval to 0.27.5 and correct stale model facts
+
+### Features
+
+- New pages land as current, merging the PR is the acceptance **[breaking]**
+- Lint owns the corpus shape, and updated leaves the contract **[breaking]**
+
 ## [0.4.0] - 2026-10-09
 
 ### Bug Fixes
 
 - Check the page before it reaches the clone
 - Refuse to create over a page that already exists
+
+### Chores
+
+- V0.4.0
 
 ### Refactor
 
