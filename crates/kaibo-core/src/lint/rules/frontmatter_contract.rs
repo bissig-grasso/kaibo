@@ -188,6 +188,7 @@ mod tests {
             repo_relative_path: repo_relative_path.to_string(),
             frontmatter: Ok(frontmatter),
             body: String::new(),
+            body_line_offset: 0,
         }
     }
 
@@ -277,6 +278,7 @@ mod tests {
             repo_relative_path: "kaibo/reference/page.md".to_string(),
             frontmatter: Err("frontmatter block is not closed by a `---` line".to_string()),
             body: String::new(),
+            body_line_offset: 0,
         };
         let violations = FrontmatterContractRule::default().check(&f);
         assert_eq!(violations.len(), 1);

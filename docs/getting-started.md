@@ -169,7 +169,7 @@ git -C ~/.kaibo/knowledge checkout main
 git -c core.hooksPath=/dev/null -C ~/.kaibo/knowledge pull
 
 # one collection in a dedicated index; the mask is typed folders inside domain folders
-qmd collection add ~/.kaibo/knowledge --index kaibo --name knowledge --mask "*/{reference,how-to,faq}/**/*.md"
+qmd collection add ~/.kaibo/knowledge --index kaibo --name knowledge --mask "*/{reference,how-to,explanation,tutorial,faq}/**/*.md"
 
 # reindex and refresh embeddings, scoped by the index
 qmd update --index kaibo

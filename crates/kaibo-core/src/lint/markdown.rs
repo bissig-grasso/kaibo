@@ -1,5 +1,6 @@
-//! The two markdown facts lint rules read from a page body: which lines sit
-//! outside a fenced code block, and which wikilinks sit outside a code span.
+//! The markdown facts lint rules read from a page body: which lines sit
+//! outside a fenced code block, and which wikilinks and markdown link targets
+//! sit outside a code span.
 //! Both exist so a rule never mistakes an example (`# a shell comment`,
 //! `[[a-link-in-a-code-sample]]`) for the page's own structure.
 
@@ -99,6 +100,36 @@ fn wikilinks_in_line(line: &str) -> Vec<String> {
     links
 }
 
+static MARKDOWN_LINK: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(
+        r#"\]\(<?(?P<inline>[^)\s>]+)>?(?:\s+"[^"]*")?\)|^\s*\[[^\]]+\]:\s+<?(?P<definition>[^\s>]+)>?"#,
+    )
+    .unwrap()
+});
+static EXTERNAL: std::sync::LazyLock<regex::Regex> =
+    std::sync::LazyLock::new(|| regex::Regex::new(r"(?i)^(?:[a-z][a-z0-9+.-]*:|//)").unwrap());
+
+/// Targets of inline markdown links and link reference definitions, minus
+/// any anchor or query, skipping URLs and same-page anchors.
+pub(super) fn markdown_link_targets(body: &str) -> Vec<String> {
+    lines_outside_fences(body)
+        .into_iter()
+        .flat_map(|line| {
+            let line = strip_code_spans(line);
+            MARKDOWN_LINK
+                .captures_iter(&line)
+                .filter_map(|c| c.name("inline").or_else(|| c.name("definition")))
+                .map(|m| m.as_str().to_string())
+                .collect::<Vec<_>>()
+        })
+        .filter(|target| !EXTERNAL.is_match(target))
+        .filter_map(|target| {
+            let path = target.split(['#', '?']).next().unwrap_or_default();
+            (!path.is_empty()).then(|| path.to_string())
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -160,6 +191,15 @@ mod tests {
     #[test]
     fn an_empty_wikilink_is_dropped() {
         assert_eq!(wikilinks("[[]] [[ ]] [[|alias]]"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn markdown_link_targets_keep_relative_paths_without_anchors() {
+        let body = "[a](../how-to/a.md#step) [b](<b.md>) [u](https://x.org/y.md) [s](#top)\n`[c](c.md)`\n[d]: ./d.md \"T\"";
+        assert_eq!(
+            markdown_link_targets(body),
+            ["../how-to/a.md", "b.md", "./d.md"]
+        );
     }
 
     #[test]

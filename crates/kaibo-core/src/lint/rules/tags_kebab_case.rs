@@ -83,6 +83,7 @@ mod tests {
                 ..Default::default()
             }),
             body: String::new(),
+            body_line_offset: 0,
         }
     }
 
@@ -129,6 +130,7 @@ mod tests {
             repo_relative_path: "kaibo/reference/page.md".to_string(),
             frontmatter: Ok(Frontmatter::default()),
             body: String::new(),
+            body_line_offset: 0,
         };
         assert_eq!(TagsKebabCaseRule::default().check(&f), Vec::new());
     }
@@ -147,6 +149,7 @@ mod tests {
             repo_relative_path: "kaibo/reference/page.md".to_string(),
             frontmatter: Err("unterminated".to_string()),
             body: String::new(),
+            body_line_offset: 0,
         };
         assert_eq!(TagsKebabCaseRule::default().check(&f), Vec::new());
     }

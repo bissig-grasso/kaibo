@@ -383,8 +383,8 @@ fn assert_indexed_file_count(
         other => panic!(
             "qmd contract broken: expected exactly {expected} file(s) indexed for \
              {fixture_description}, got {other:?} instead. The mask \
-             `*/{{reference,how-to,faq}}/**/*.md` no longer matches \
-             `<domain>/{{reference,how-to,faq}}/**/*.md` and excludes root files the way \
+             `*/{{reference,how-to,explanation,tutorial,faq}}/**/*.md` no longer matches \
+             `<domain>/{{reference,how-to,explanation,tutorial,faq}}/**/*.md` and excludes root files the way \
              kaibo's `sync` verb (and the docs describing qmd's mask semantics) assume - a qmd \
              upgrade likely changed glob matching.\nraw `qmd status` output:\n{status_output}"
         ),

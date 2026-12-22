@@ -23,11 +23,13 @@ use crate::lint::Violation;
 use crate::lint::markdown;
 
 mod backlinks;
+mod content_type_folders;
 mod domain_registry;
 mod frontmatter_contract;
 mod heading_matches_title;
 mod normative_schema;
 mod orphans;
+mod prose_punctuation;
 mod tags_kebab_case;
 
 /// One markdown file, already read and parsed, handed to every rule.
@@ -39,6 +41,7 @@ pub(crate) struct LintedFile {
     pub repo_relative_path: String,
     pub frontmatter: Result<Frontmatter, String>,
     pub body: String,
+    pub body_line_offset: usize,
 }
 
 pub(crate) trait Rule {
@@ -62,14 +65,22 @@ pub(crate) struct Corpus {
     pub domain_folders: Vec<String>,
     pub moc_sections: Option<Vec<String>>,
     pub codeowners: Option<String>,
+    pub untyped_folders: Vec<String>,
 }
 
 impl Corpus {
-    /// For each page, the other pages its wikilinks resolve to, by file stem.
-    /// A link to a missing page or to the page itself resolves to nothing,
-    /// and a stem shared by several pages resolves to all of them.
+    /// For each page, the other pages it links to: a wikilink by file stem
+    /// (a stem shared by several pages resolves to all of them), a relative
+    /// markdown link by path. A link to a missing page or to the page itself
+    /// resolves to nothing.
     pub(crate) fn link_graph(&self) -> Vec<Vec<usize>> {
         let mut by_stem: std::collections::BTreeMap<&str, Vec<usize>> = Default::default();
+        let by_path: std::collections::BTreeMap<&str, usize> = self
+            .pages
+            .iter()
+            .enumerate()
+            .map(|(index, page)| (page.repo_relative_path.as_str(), index))
+            .collect();
         for (index, page) in self.pages.iter().enumerate() {
             by_stem
                 .entry(file_stem(&page.repo_relative_path))
@@ -85,6 +96,12 @@ impl Corpus {
                     .filter_map(|link| by_stem.get(link.as_str()))
                     .flatten()
                     .copied()
+                    .chain(
+                        markdown::markdown_link_targets(&page.body)
+                            .iter()
+                            .filter_map(|target| resolve_relative(&page.repo_relative_path, target))
+                            .filter_map(|path| by_path.get(path.as_str()).copied()),
+                    )
                     .filter(|to| *to != from)
                     .collect();
                 targets.sort_unstable();
@@ -93,6 +110,28 @@ impl Corpus {
             })
             .collect()
     }
+}
+
+/// `target` resolved against the folder of `from`, or against the corpus
+/// root when it starts with `/`. `None` when it climbs above the root.
+fn resolve_relative(from: &str, target: &str) -> Option<String> {
+    let mut segments: Vec<&str> = if target.starts_with('/') {
+        Vec::new()
+    } else {
+        from.rsplit_once('/')
+            .map(|(dir, _)| dir.split('/').collect())
+            .unwrap_or_default()
+    };
+    for segment in target.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                segments.pop()?;
+            }
+            other => segments.push(other),
+        }
+    }
+    Some(segments.join("/"))
 }
 
 pub(crate) fn file_stem(repo_relative_path: &str) -> &str {
@@ -141,11 +180,13 @@ pub(crate) fn corpus_of(pages: &[(&str, &str)]) -> Corpus {
                 repo_relative_path: path.to_string(),
                 frontmatter: Ok(Frontmatter::default()),
                 body: body.to_string(),
+                body_line_offset: 0,
             })
             .collect(),
         domain_folders: Vec::new(),
         moc_sections: None,
         codeowners: None,
+        untyped_folders: Vec::new(),
     }
 }
 
@@ -170,6 +211,7 @@ pub(crate) fn registry(config: &LintConfig) -> Result<Vec<Box<dyn Rule>>, String
         Box::new(tags_kebab_case::TagsKebabCaseRule::new(tag_pattern)),
         Box::new(normative_schema::NormativeSchemaRule),
         Box::new(heading_matches_title::HeadingMatchesTitleRule),
+        Box::new(prose_punctuation::ProsePunctuationRule),
     ];
 
     rules.retain(|rule| !config.disabled_rules.iter().any(|id| id == rule.id()));
@@ -183,6 +225,7 @@ pub(crate) fn corpus_registry(config: &LintConfig) -> Vec<Box<dyn CorpusRule>> {
         Box::new(backlinks::CrossDomainBacklinksRule),
         Box::new(orphans::OrphanPagesRule),
         Box::new(domain_registry::DomainRegistryRule),
+        Box::new(content_type_folders::ContentTypeFoldersRule),
     ];
     rules.retain(|rule| !config.disabled_rules.iter().any(|id| id == rule.id()));
     rules
@@ -200,7 +243,12 @@ mod tests {
             .collect();
         assert_eq!(
             ids,
-            vec!["cross-domain-backlinks", "orphan-pages", "domain-registry"]
+            vec![
+                "cross-domain-backlinks",
+                "orphan-pages",
+                "domain-registry",
+                "content-type-folders"
+            ]
         );
     }
 
@@ -211,7 +259,14 @@ mod tests {
             ..LintConfig::default()
         };
         let ids: Vec<&str> = corpus_registry(&config).iter().map(|r| r.id()).collect();
-        assert_eq!(ids, vec!["cross-domain-backlinks", "domain-registry"]);
+        assert_eq!(
+            ids,
+            vec![
+                "cross-domain-backlinks",
+                "domain-registry",
+                "content-type-folders"
+            ]
+        );
     }
 
     #[test]
@@ -225,6 +280,7 @@ mod tests {
                 "tags-kebab-case",
                 "normative-schema",
                 "heading-matches-title",
+                "prose-punctuation",
             ]
         );
     }
@@ -237,7 +293,7 @@ mod tests {
         };
         let rules = registry(&config).unwrap();
         assert!(!rules.iter().any(|r| r.id() == "tags-kebab-case"));
-        assert_eq!(rules.len(), 3);
+        assert_eq!(rules.len(), 4);
     }
 
     #[test]
@@ -248,6 +304,7 @@ mod tests {
                 "tags-kebab-case".to_string(),
                 "normative-schema".to_string(),
                 "heading-matches-title".to_string(),
+                "prose-punctuation".to_string(),
             ],
             ..LintConfig::default()
         };
@@ -265,7 +322,7 @@ mod tests {
             ..LintConfig::default()
         };
         let rules = registry(&config).unwrap();
-        assert_eq!(rules.len(), 4);
+        assert_eq!(rules.len(), 5);
     }
 
     #[test]
@@ -300,6 +357,7 @@ mod tests {
                 ..Default::default()
             }),
             body: String::new(),
+            body_line_offset: 0,
         };
         assert_eq!(tags_rule.check(&file).len(), 1);
     }
