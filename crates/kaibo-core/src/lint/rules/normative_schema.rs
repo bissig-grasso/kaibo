@@ -49,6 +49,7 @@ mod tests {
             repo_relative_path: "kaibo/reference/a-standard.md".to_string(),
             frontmatter: Ok(doc.frontmatter),
             body: doc.body,
+            body_line_offset: 0,
         }
     }
 
@@ -120,6 +121,7 @@ applies_to:
             repo_relative_path: "kaibo/reference/broken.md".to_string(),
             frontmatter: Err("invalid YAML".to_string()),
             body: "```json kaibo-checks\n[]\n```\n".to_string(),
+            body_line_offset: 0,
         };
 
         assert!(NormativeSchemaRule.check(&broken).is_empty());

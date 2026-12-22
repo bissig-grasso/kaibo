@@ -48,18 +48,18 @@ Documents
 
 Collections
   knowledge (qmd://knowledge/)
-    Pattern:  */{reference,how-to,faq}/**/*.md
+    Pattern:  */{reference,how-to,explanation,tutorial,faq}/**/*.md
     Files:    21 (updated 2h ago)
 ```
 
 `kaibo sync` creates it as:
 
 ```bash
-qmd collection add ~/.kaibo/knowledge --index kaibo --name knowledge --mask "*/{reference,how-to,faq}/**/*.md"
+qmd collection add ~/.kaibo/knowledge --index kaibo --name knowledge --mask "*/{reference,how-to,explanation,tutorial,faq}/**/*.md"
 ```
 
 **Mask semantics** (verified against a fixture): matches
-`<domain>/{reference,how-to,faq}/**/*.md` - i.e. typed folders nested one
+`<domain>/{reference,how-to,explanation,tutorial,faq}/**/*.md` - i.e. typed folders nested one
 level down. Root files (`README.md`, `_index.md`, `CODEOWNERS`) and stray
 domain-level `.md` files are **not** indexed. Extend the mask if a new
 content-type folder (e.g. `tutorial/`) is ever added.

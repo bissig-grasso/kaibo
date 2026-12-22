@@ -719,6 +719,6 @@ fn sync_collection_add_command(
         config,
         clone,
         config.collection(),
-        "*/{reference,how-to,faq}/**/*.md",
+        "*/{reference,how-to,explanation,tutorial,faq}/**/*.md",
     )
 }

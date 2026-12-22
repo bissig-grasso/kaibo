@@ -80,6 +80,7 @@ mod tests {
                 ..Default::default()
             }),
             body: body.to_string(),
+            body_line_offset: 0,
         }
     }
 
@@ -153,6 +154,7 @@ mod tests {
             repo_relative_path: "kaibo/reference/page.md".to_string(),
             frontmatter: Err("bad yaml".to_string()),
             body: String::new(),
+            body_line_offset: 0,
         };
         assert!(messages(&f).is_empty());
     }

@@ -7,8 +7,9 @@
 //! [`crate::frontmatter::FrontmatterError`] already uses
 //! ([`crate::error::ExitCode::Usage`]).
 //!
-//! Most rules judge one page. Three judge the corpus as a whole (a link graph,
-//! the root `_index.md` and `CODEOWNERS` against the domain folders): they run
+//! Most rules judge one page. Four judge the corpus as a whole (a link graph,
+//! the root `_index.md` and `CODEOWNERS` against the domain folders, the
+//! folders no content type covers): they run
 //! only on a full-corpus `lint`, never on a run given `path` arguments, and
 //! never on the single page `contribute apply` checks before it exists on disk.
 //!
@@ -254,8 +255,13 @@ fn gather(config: &Config, paths: &[String]) -> LintReport {
         linted_files.push(linted);
     }
 
+    let untyped_folders = if paths.is_empty() {
+        untyped_folders(config.clone_path())
+    } else {
+        Vec::new()
+    };
     let files_checked = linted_files.len();
-    if files_checked == 0 {
+    if files_checked == 0 && untyped_folders.is_empty() {
         return LintReport {
             paths: paths.to_vec(),
             outcome: LintOutcome::NoFilesFound,
@@ -270,6 +276,7 @@ fn gather(config: &Config, paths: &[String]) -> LintReport {
                 .map(|contents| moc::parse_domain_sections(&contents))
                 .map(|sections| sections.into_iter().map(|section| section.name).collect()),
             codeowners: read_contained(config, "CODEOWNERS"),
+            untyped_folders,
         };
         for rule in rules::corpus_registry(config.lint()) {
             violations.extend(rule.check(&corpus));
@@ -314,6 +321,58 @@ fn domain_folders(clone_root: &Path) -> Vec<String> {
     folders
 }
 
+/// `<domain>/<folder>` for every folder directly under a top-level folder
+/// that is not a content type yet holds a markdown file at any depth. Neither
+/// hidden folders nor symlinks are followed.
+fn untyped_folders(clone_root: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    for domain in visible_dirs(clone_root) {
+        for folder in visible_dirs(&clone_root.join(&domain)) {
+            if !collection_mask::CONTENT_TYPES.contains(&folder.as_str())
+                && holds_markdown(&clone_root.join(&domain).join(&folder))
+            {
+                out.push(format!("{domain}/{folder}"));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+fn visible_dirs(dir: &Path) -> Vec<String> {
+    std::fs::read_dir(dir)
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter(|entry| entry.file_type().is_ok_and(|t| t.is_dir()))
+                .filter_map(|entry| entry.file_name().into_string().ok())
+                .filter(|name| !name.starts_with('.'))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn holds_markdown(dir: &Path) -> bool {
+    let mut found = Vec::new();
+    collect_markdown(dir, &mut found);
+    !found.is_empty()
+}
+
+fn collect_markdown(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let hidden = entry.file_name().to_string_lossy().starts_with('.');
+        match entry.file_type() {
+            Ok(t) if t.is_dir() && !hidden => collect_markdown(&path, out),
+            Ok(t) if t.is_file() && path.extension().is_some_and(|e| e == "md") => out.push(path),
+            _ => {}
+        }
+    }
+}
+
 /// Lint a page that is not on disk, as if it lived at `repo_relative_path`,
 /// with the same rules and parameters a `kaibo lint` run would apply to it
 /// there. `Err` is a lint configuration that builds no registry.
@@ -333,6 +392,7 @@ fn lint_file(repo_relative_path: &str, contents: &str) -> rules::LintedFile {
     match frontmatter::parse(contents) {
         Ok(doc) => rules::LintedFile {
             repo_relative_path: trust::strip_control_chars(repo_relative_path),
+            body_line_offset: contents.lines().count() - doc.body.lines().count(),
             frontmatter: Ok(doc.frontmatter),
             body: doc.body,
         },
@@ -340,6 +400,7 @@ fn lint_file(repo_relative_path: &str, contents: &str) -> rules::LintedFile {
             repo_relative_path: trust::strip_control_chars(repo_relative_path),
             frontmatter: Err(err.to_string()),
             body: String::new(),
+            body_line_offset: 0,
         },
     }
 }

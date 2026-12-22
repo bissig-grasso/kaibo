@@ -652,3 +652,88 @@ fn an_index_that_escapes_the_clone_by_symlink_counts_as_missing() {
     assert_eq!(rule_ids(&violations), ["domain-registry"]);
     assert_eq!(violations[0].path, "_index.md");
 }
+
+#[test]
+fn explanation_and_tutorial_pages_are_linted_like_any_typed_page() {
+    let tmp = tempfile::tempdir().unwrap();
+    let clone = tmp.path().join("clone");
+    write_titled_page(&clone, "azure/explanation/a.md", "A", "See [[b]].");
+    write_titled_page(&clone, "azure/tutorial/b.md", "B", "See [[a]].");
+    write_root_files(&clone, &["azure"]);
+    let config = config_for(&clone);
+
+    let report = LintVerb::new(&config, Vec::new()).gather();
+
+    assert_eq!(
+        report.outcome,
+        LintOutcome::Finished {
+            files_checked: 2,
+            violations: Vec::new()
+        }
+    );
+}
+
+#[test]
+fn a_folder_that_is_not_a_content_type_is_reported_not_skipped() {
+    let tmp = tempfile::tempdir().unwrap();
+    let clone = tmp.path().join("clone");
+    write_titled_page(&clone, "azure/guides/deep/a.md", "A", "");
+    std::fs::create_dir_all(clone.join("azure/images")).unwrap();
+    write_root_files(&clone, &["azure"]);
+    let config = config_for(&clone);
+
+    let report = LintVerb::new(&config, Vec::new()).gather();
+
+    assert_eq!(report.exit_code(), ExitCode::Usage);
+    let violations = violations_of(report);
+    let untyped: Vec<&Violation> = violations
+        .iter()
+        .filter(|v| v.rule_id == "content-type-folders")
+        .collect();
+    assert_eq!(untyped.len(), 1, "{violations:?}");
+    assert_eq!(untyped[0].path, "azure/guides/");
+}
+
+#[test]
+fn a_markdown_link_to_a_page_counts_as_an_inbound_and_a_back_link() {
+    let tmp = tempfile::tempdir().unwrap();
+    let clone = tmp.path().join("clone");
+    write_titled_page(
+        &clone,
+        "azure/reference/a.md",
+        "A",
+        "See [b](../../observability/how-to/b.md#steps).",
+    );
+    write_titled_page(
+        &clone,
+        "observability/how-to/b.md",
+        "B",
+        "See [a](/azure/reference/a.md).",
+    );
+    write_root_files(&clone, &["azure", "observability"]);
+    let config = config_for(&clone);
+
+    let report = LintVerb::new(&config, Vec::new()).gather();
+
+    assert_eq!(violations_of(report), Vec::new());
+}
+
+#[test]
+fn prose_punctuation_is_reported_by_file_line_and_can_be_disabled() {
+    let tmp = tempfile::tempdir().unwrap();
+    let clone = tmp.path().join("clone");
+    write_titled_page(&clone, "azure/reference/a.md", "A", "One \u{2014} two.");
+    write_root_files(&clone, &["azure"]);
+
+    let violations = violations_of(LintVerb::new(&config_for(&clone), Vec::new()).gather());
+    assert_eq!(rule_ids(&violations), ["prose-punctuation"]);
+    assert!(violations[0].message.starts_with("line 10: "));
+
+    let config = ConfigBuilder::new(&clone)
+        .lint_disabled_rules(vec!["prose-punctuation".to_string()], ConfigSource::File)
+        .build();
+    assert_eq!(
+        violations_of(LintVerb::new(&config, Vec::new()).gather()),
+        Vec::new()
+    );
+}

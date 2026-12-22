@@ -16,24 +16,27 @@ subfolders:
 ├── CODEOWNERS       ← one line per domain folder
 ├── README.md        ← minimal navigation (not indexed)
 ├── kaibo/
-│   ├── reference/  how-to/  faq/
+│   ├── reference/  how-to/  explanation/  tutorial/  faq/
 ├── observability/
-│   ├── reference/  how-to/  faq/
+│   ├── reference/  how-to/  explanation/  tutorial/  faq/
 └── …
 ```
 
 ## Content types
 
 Content is organized by **purpose**, not one-file-per-question. The lens is
-[Diátaxis](https://diataxis.fr), mapped onto kaibo's vocabulary. Three types:
+[Diátaxis](https://diataxis.fr): its four types, plus `faq`.
 
 | Folder | `type:` | Diátaxis | Holds | A page is a good fit when… |
 |--------|---------|----------|-------|-----------------------------|
-| `reference/` | `reference` | Reference + Explanation | Guidelines, commandments, baselines, standards | …it states how something *is* or *should be*, stably, independent of any one task |
+| `reference/` | `reference` | Reference | Guidelines, commandments, baselines, standards | …it states how something *is* or *should be*, stably, independent of any one task |
 | `how-to/` | `how-to` | How-to | How-do-I answers, runbooks | …it walks through *doing* a specific task, start to finish |
+| `explanation/` | `explanation` | Explanation | Background, rationale, concepts | …it explains *why* or how things fit together, without instructing |
+| `tutorial/` | `tutorial` | Tutorial | Guided lessons | …it teaches a newcomer by taking them through a worked example |
 | `faq/` | `faq` | none | Answered questions (Q&A) | …it's a short answer to a real question that doesn't justify its own reference/how-to page |
 
-> `tutorial/` (learning-oriented) is intentionally deferred. Add it only when a real domain needs it (and extend the indexing mask below).
+Any other folder directly under a domain holds pages nothing indexes, so
+`kaibo lint` reports it (`content-type-folders`) rather than skipping it.
 
 ## Frontmatter contract
 
@@ -41,7 +44,7 @@ Every knowledge page starts with YAML frontmatter. Required fields:
 
 ```yaml
 ---
-type: reference | how-to | faq   # must match the folder; drives `contribute` placement
+type: reference | how-to | explanation | tutorial | faq   # must match the folder; drives `contribute` placement
 title: Human Readable Title       # used in citations and search titles
 tags: [kebab-case, keywords]      # kebab-case only: lowercase, hyphen-separated
 status: current | draft | deprecated
@@ -80,6 +83,8 @@ repo.**
 - **Every page has an inbound link.** At least one other page links to it, so
   a reader without search can reach it. `kaibo lint` reports a page nothing
   links to; a corpus with a single page is exempt.
+- A relative markdown link (`[text](../how-to/page.md)`) to a page counts for
+  both rules as a wikilink does.
 - Links inside code spans and fenced code blocks are examples, not links, and
   count for neither rule. Both rules run on a whole-corpus `kaibo lint`, not on
   a run given paths.
@@ -105,6 +110,11 @@ choice:
 |------|-------|
 | no em dashes or en dashes as prose punctuation | use a comma, colon, period, or parentheses |
 | no `--` standing in for a dash | backtick it when it is a CLI flag |
+
+`kaibo lint` checks both as `prose-punctuation`, outside code spans, fenced or
+indented code, link targets, URLs and HTML comments. It is house style, not
+structure: a corpus with its own style turns it off with
+`disabled_rules = ["prose-punctuation"]`.
 
 ## What a page is for
 
@@ -395,7 +405,7 @@ retrieval time: semantic search covers the whole repo. A summary that counts
 or lists pages is wrong the day a page is added, so it states scope only.
 
 `kaibo lint` keeps the root files and the folders in step: every domain folder
-(a top-level folder with a `reference/`, `how-to/` or `faq/` subfolder) has a
+(a top-level folder with a content-type subfolder) has a
 `## <domain>` section here and a `CODEOWNERS` line (`/<domain>/ @owner`), and
 every section here has a folder.
 
@@ -414,7 +424,7 @@ One collection, in a dedicated index:
   database, structurally isolated from the user's personal collections.
 - **Collection:** `knowledge` → the local clone of the configured knowledge
   repo.
-- **Mask:** `*/{reference,how-to,faq}/**/*.md` - only pages inside typed
+- **Mask:** `*/{reference,how-to,explanation,tutorial,faq}/**/*.md` - only pages inside typed
   folders inside domain folders are retrievable. Root files (`README.md`,
   `_index.md`, `CODEOWNERS`) and stray domain-level files are **navigation,
   not knowledge**, and stay out of search. Extend the mask if a new

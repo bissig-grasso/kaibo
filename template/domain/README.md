@@ -9,7 +9,7 @@ No registration step, no new repo:
 1. Copy this folder into the knowledge monorepo as `<domain>/`.
 2. Add a `## <domain>` section to the repo's `_index.md` (owner, domain, topics, summary: one or two sentences on what the domain covers, no page counts or lists).
 3. Add a `CODEOWNERS` line: `/<domain>/ @your-github-handle`.
-4. Open the PR. After merge, run **`/kaibo:sync`** - the collection mask picks up `<domain>/{reference,how-to,faq}/` automatically; no qmd commands needed.
+4. Open the PR. After merge, run **`/kaibo:sync`** - the collection mask picks up `<domain>/{reference,how-to,explanation,tutorial,faq}/` automatically; no qmd commands needed.
 
 (`/kaibo:contribute` does all of this for you when it files knowledge into a domain that doesn't exist yet.)
 

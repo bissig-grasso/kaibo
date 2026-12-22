@@ -1,6 +1,6 @@
 //! The single definition of the mask that separates corpus *knowledge* from
 //! corpus *metadata*: typed content folders only (`reference`, `how-to`,
-//! `faq`) one level under each domain folder. Root files like `README.md`,
+//! `explanation`, `tutorial`, `faq`) one level under each domain folder. Root files like `README.md`,
 //! `_index.md`, and `CODEOWNERS` are navigation and metadata, not
 //! knowledge.
 //!
@@ -23,9 +23,13 @@
 //! `qmd::tests::qmd_command_literal_is_confined_to_this_module` scans for a
 //! raw `"qmd"` command literal.
 
-/// Typed content folders only (`reference`, `how-to`, `faq`) one level
+/// The content-type folder names, in the order the mask lists them.
+pub(crate) const CONTENT_TYPES: [&str; 5] =
+    ["reference", "how-to", "explanation", "tutorial", "faq"];
+
+/// Typed content folders only (see [`CONTENT_TYPES`]) one level
 /// under each domain folder, at any depth beneath that.
-pub(crate) const COLLECTION_MASK: &str = "*/{reference,how-to,faq}/**/*.md";
+pub(crate) const COLLECTION_MASK: &str = "*/{reference,how-to,explanation,tutorial,faq}/**/*.md";
 
 /// True if `repo_relative_path` (forward-slash separated, no leading `/`)
 /// matches [`COLLECTION_MASK`].
@@ -105,6 +109,20 @@ mod tests {
     }
 
     #[test]
+    fn explanation_and_tutorial_pages_match() {
+        assert!(matches("concepts/explanation/page.md"));
+        assert!(matches("getting-started/tutorial/page.md"));
+    }
+
+    #[test]
+    fn the_mask_lists_exactly_the_content_types() {
+        assert_eq!(
+            super::COLLECTION_MASK,
+            format!("*/{{{}}}/**/*.md", super::CONTENT_TYPES.join(","))
+        );
+    }
+
+    #[test]
     fn a_repo_root_readme_does_not_match() {
         assert!(!matches("README.md"));
     }
@@ -131,7 +149,7 @@ mod tests {
     /// closes (see the module doc) - the type system does not stop it, so
     /// this scan does.
     ///
-    /// Detection looks for the *quoted* literal (`"*/{reference,how-to,faq}/**/*.md"`,
+    /// Detection looks for the *quoted* literal (`"*/{reference,how-to,explanation,tutorial,faq}/**/*.md"`,
     /// including the surrounding double quotes), deliberately narrower than
     /// the bare glob text - several test files legitimately hardcode the
     /// mask as a literal function argument when building an *expected*
@@ -175,7 +193,7 @@ mod tests {
             }
 
             let contents = std::fs::read_to_string(&path).expect("read source file");
-            if contents.contains("\"*/{reference,how-to,faq}/**/*.md\"") {
+            if contents.contains("\"*/{reference,how-to,explanation,tutorial,faq}/**/*.md\"") {
                 violations.push(
                     path.strip_prefix(&src_dir)
                         .unwrap_or(&path)
