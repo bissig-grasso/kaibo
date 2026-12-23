@@ -9,7 +9,7 @@ A feature here is a good answer to a question the project has not earned yet.
 ### 1. Contribution flywheel automation
 
 The mechanism is already live: `query`'s proposal hook plus `contribute`'s
-ratification note ([0003](0003-grounded-answers-and-labeled-proposals.md)).
+ratification note ([0003](../adr/0003-grounded-answers-and-labeled-proposals.md)).
 Parked is everything beyond that - proposal queues, auto-drafted PRs,
 ratification nudges.
 
@@ -58,9 +58,34 @@ activation, is answered separately by the eval suite, not by the trail
 non-invocation gap, so the felt-sense verdict is not waiting on a future
 trigger; activation is already measured by the eval suite instead.
 
+### 5. `kaibo mcp`, the same verbs over MCP
+
+A second face on `kaibo-core` for runtimes where MCP is the native tool
+transport. It is a transport convenience, not a correctness gain, and a second
+retrieval path that could answer differently from the CLI would be a loss.
+
+*Trigger:* an agent runtime worth supporting that can call MCP tools but cannot
+run a shell command. It ships over the shared core or not at all.
+
+### 6. External URL checks and link proposals
+
+`kaibo lint` never checks that an external link resolves: that is network-bound
+and flaky, so it belongs in a scheduled job in the knowledge repo, not in a fast
+gate. Nor does anything propose a link two related pages are missing.
+
+*Trigger:* dead external links misleading a reader, or related pages repeatedly
+found to contradict each other because neither linked to the other.
+
+### 7. Colour and terminal styling
+
+Output is compact text or JSON, because the primary reader is a model.
+
+*Trigger:* a verb whose output is meant to be read by a person in a terminal. It
+then honours `NO_COLOR` and TTY detection, resolved once at the edge.
+
 ### Killed outright, not parked
 
-The consolidation in [0001](0001-single-knowledge-monorepo.md) killed rather
+The consolidation in [0001](../adr/0001-single-knowledge-monorepo.md) killed rather
 than parked: lazy per-repo materialization, fan-out and multi-select routing,
 cross-cutting domain flags, clone pruning, a unified cross-repo index, and
 routing-format-at-scale. They are answers to a problem the monorepo no longer

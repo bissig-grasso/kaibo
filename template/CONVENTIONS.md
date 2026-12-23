@@ -427,8 +427,7 @@ One collection, in a dedicated index:
 - **Mask:** `*/{reference,how-to,explanation,tutorial,faq}/**/*.md` - only pages inside typed
   folders inside domain folders are retrievable. Root files (`README.md`,
   `_index.md`, `CODEOWNERS`) and stray domain-level files are **navigation,
-  not knowledge**, and stay out of search. Extend the mask if a new
-  content-type folder (e.g. `tutorial/`) is added.
+  not knowledge**, and stay out of search.
 
 **Making things queryable is `kaibo sync`'s job** - it clones/pulls, applies
 the mask, reindexes, and embeds. Never run ad-hoc `qmd collection

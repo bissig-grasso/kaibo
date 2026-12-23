@@ -27,18 +27,7 @@ a kind of work and to research it before they decide something.
 
 ## The loop
 
-```mermaid
-flowchart LR
-    team(["Leads and engineers"])
-    repo[("Doctrine repo<br/>one folder per domain")]
-    agent(["Coding agent"])
-    work["Work done<br/>your team's way"]
-
-    team -- "write and review<br/>by pull request" --> repo
-    repo -- "kaibo sync<br/>local index" --> agent
-    agent -- "kaibo doctrine / query<br/>cited guidance" --> work
-    agent -. "gap (exit 3)<br/>kaibo contribute" .-> team
-```
+![Your knowledge repo is synced to your machine, where the agent loads doctrine and queries it; a gap becomes a pull request your team reviews and merges.](docs/assets/how-kaibo-works.svg)
 
 1. **Load.** Entering a kind of work (testing, deployment, observability), the agent
    runs `kaibo doctrine <domain>` and starts from the agreed standard.
@@ -53,7 +42,7 @@ flowchart LR
 
 ## What it looks like
 
-An agent about to touch your test suite loads the relevant doctrine first:
+An agent about to touch your test suite looks up what the team decided first:
 
 ```console
 $ kaibo query "should integration tests hit the network"
@@ -79,7 +68,17 @@ Exit `3` means the organisation has no position yet. That gap is something to
 fill, and the same agent can open the pull request that fills it with
 `kaibo contribute`.
 
-## Install
+## Use it yourself
+
+kaibo is a command-line tool plus a git repository you own. There is no server to
+run, no account to create and no API key: search runs on your machine. It works
+the same for one person with a public repo as for a team with a private one.
+
+You need a GitHub repository for the knowledge, Node.js for the search engine, and
+an agent that can run shell commands. The bundled skills are for Claude Code; any
+other agent can call the same commands once its instructions file says so.
+
+**1. Install.**
 
 ```console
 brew install bissig-grasso/tap/kaibo
@@ -91,13 +90,18 @@ Or, on macOS and Linux without Homebrew:
 curl -LsSf https://github.com/bissig-grasso/kaibo/releases/latest/download/kaibo-installer.sh | sh
 ```
 
-kaibo searches with [qmd](https://github.com/tobi/qmd), on your machine:
+kaibo searches with [qmd](https://github.com/tobi/qmd). Its models, about 2.3 GB,
+download once on first use:
 
 ```console
 npm install -g @tobilu/qmd@2.8.3
 ```
 
-Then point it at your knowledge repo and set up the agent side:
+**2. Start a knowledge repo.** One folder and one page is enough.
+[Getting Started](docs/getting-started.md#2-start-a-knowledge-repo) has the shape
+and a first page to copy. Skip this if your team already has one.
+
+**3. Connect it.**
 
 ```console
 export KAIBO_REPO=your-org/knowledge   # or `repo = "..."` in ~/.kaibo/config.toml
@@ -105,8 +109,8 @@ kaibo install                          # places the Claude Code skills; they loa
 kaibo sync                             # clones the corpus and builds the index
 ```
 
-No knowledge repo yet? [Getting Started](docs/getting-started.md#2-start-a-knowledge-repo)
-shows how to start one.
+**4. Try it.** `kaibo domains` lists what the repo covers, and `kaibo query "..."`
+asks it something. In the next Claude Code session the skills do this for you.
 
 ## How it works
 

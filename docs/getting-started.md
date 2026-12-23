@@ -12,8 +12,13 @@ brew install bissig-grasso/tap/kaibo
 npm install -g @tobilu/qmd@2.8.3
 ```
 
-kaibo also needs [`gh`](https://cli.github.com/), authenticated with read access to
-the knowledge repo, which may be private. qmd is pinned to the version the
+Reading needs only `git`, able to clone the knowledge repo from GitHub over HTTPS.
+For a private repo, `gh auth setup-git` lets git use your
+[`gh`](https://cli.github.com/) login. Contributing needs `gh` itself, authenticated,
+to open the pull request.
+
+qmd runs its models locally and downloads them on first use, about 2.3 GB in total,
+so do the first `kaibo sync` and `kaibo query` on a good connection. qmd is pinned to the version the
 [contract](qmd-contract.md) is verified against; `kaibo status` says when the
 installed one differs.
 
@@ -21,7 +26,8 @@ installed one differs.
 
 Skip this if your team already has one.
 
-A knowledge repo is an ordinary GitHub repository with this shape:
+A knowledge repo is an ordinary GitHub repository, public or private, yours alone or
+your team's, with this shape:
 
 ```
 _index.md        root map: one section per domain
@@ -29,22 +35,55 @@ CODEOWNERS       one line per domain folder
 testing/
   reference/     how things are, or should be
   how-to/        task walkthroughs and runbooks
+  explanation/   why things are the way they are
+  tutorial/      guided lessons
   faq/           short answers to real questions
 ```
 
-1. Create the repository, public or private.
+Create only the folders you have pages for. One domain with one page is a working
+start.
+
+1. Create the repository, with `main` as its default branch.
 2. Copy [`template/domain/`](../template/domain/) in once per domain, renamed to
    the domain (`testing/` above). Replace the `_example.md` pages with real ones,
    or delete them.
-3. Write `_index.md` with one section per domain, in the format
-   [the conventions](../template/CONVENTIONS.md#_indexmd---the-root-moc) fix.
-   `doctrine` and `domains` read this file, so a domain missing from it is
-   invisible to them.
+3. Write `_index.md` with one section per domain. `doctrine` and `domains` read this
+   file, so a domain missing from it is invisible to them.
+
+   ```markdown
+   ## testing
+   - **owner:** @your-handle
+   - **domain:** How we test
+   - **topics:** testing, integration tests, network, hermetic tests
+   - **summary:** How tests are tiered and what they may touch.
+   ```
+
 4. Add a `CODEOWNERS` line per domain: `/testing/ @your-handle`.
+5. Commit and push.
+
+A first page, `testing/reference/integration-tests-stay-off-the-network.md`:
+
+```markdown
+---
+type: reference
+title: Integration Tests Stay Off the Network
+tags: [hermetic-tests, integration-tests]
+status: current
+---
+
+# Integration Tests Stay Off the Network
+
+Integration tests never reach the network. Record real responses once and replay
+them at the edge.
+
+A suite that calls live services fails when the service does, so a red build stops
+meaning the change is wrong.
+```
 
 [`template/CONVENTIONS.md`](../template/CONVENTIONS.md) is the full rulebook:
 frontmatter, wikilinks, binding standards, what makes a good page. `kaibo lint`
-checks against it, so wire `kaibo lint` into the knowledge repo's CI.
+checks against it. To run it in the knowledge repo's CI, install kaibo there and
+point it at the checkout: `KAIBO_CLONE="$PWD" kaibo lint`.
 
 ## 3. Configure
 
@@ -162,7 +201,7 @@ outline:
 
 ```bash
 # clone once
-gh repo clone <your-configured-repo> ~/.kaibo/knowledge
+git -c core.hooksPath=/dev/null clone https://github.com/<your-configured-repo>.git ~/.kaibo/knowledge
 
 # refresh: main branch, hooks disabled
 git -C ~/.kaibo/knowledge checkout main
