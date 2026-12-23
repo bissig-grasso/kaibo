@@ -19,6 +19,8 @@ No registration step, no new repo:
 |--------|-------|
 | `reference/` | Guidelines, commandments, baselines - how things are / should be |
 | `how-to/` | How-do-I answers and runbooks - task-oriented steps |
+| `explanation/` | Background and rationale - why things are the way they are |
+| `tutorial/` | Guided lessons for a newcomer |
 | `faq/` | Answered questions (Q&A pairs) |
 
 Every page carries frontmatter (`type`, `title`, `tags` kebab-case, `status`), and one H1 equal to its `title`. Pages `[[wikilink]]` to any page in the repo (keep page basenames unique repo-wide), every page is linked from at least one other, and a link into another domain is linked back. See the [Kaibo conventions](../CONVENTIONS.md).

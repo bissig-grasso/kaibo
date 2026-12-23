@@ -37,4 +37,4 @@ owners who merge.
   configuration-over-content rule as
   [0007](0007-read-content-is-untrusted-data.md), applied to the write side.
 - Merge is the ratification step. What reviews a knowledge PR for correctness,
-  staleness and contradiction is still open - see [parked.md](parked.md).
+  staleness and contradiction is still open - see [parked.md](../decisions/parked.md).

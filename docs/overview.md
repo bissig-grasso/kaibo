@@ -207,7 +207,8 @@ a different product.
   on the [releases page](https://github.com/bissig-grasso/kaibo/releases/latest).
 - A git repository for the corpus, public or private.
   [Getting Started](getting-started.md#2-start-a-knowledge-repo) shows the shape.
-- [`gh`](https://cli.github.com/), authenticated with read access to it.
+- `git`, able to clone it, and [`gh`](https://cli.github.com/), authenticated, to
+  contribute.
 - [`qmd`](https://github.com/tobi/qmd), at the version the
   [contract](qmd-contract.md) is verified against.
 - `KAIBO_REPO`, or a `repo` key in `~/.kaibo/config.toml`. There is no
