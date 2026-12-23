@@ -1,96 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 476" role="img" aria-labelledby="title desc">
-  <title id="title">How kaibo works</title>
-  <desc id="desc">Your knowledge repo on GitHub is synced to your machine. There a coding agent loads a domain with kaibo doctrine and researches with kaibo query. When the answer is a gap, kaibo contribute opens a pull request, which your team reviews and merges back into the knowledge repo.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" role="img" aria-labelledby="title desc">
+  <title id="title">How your team's doctrine reaches an agent's session</title>
+  <desc id="desc">Someone writes down a decision. It becomes a pull request that kaibo lint checks and the domain's owner approves. Merged, it is a page in the corpus, the doctrine for its domain. When an agent starts work in that domain, it loads the page into its session and follows it. When there is no answer, the agent drafts the missing page as a new pull request.</desc>
   <style>
     svg {
-      --page: #ffffff; --zone: #f4f6f0; --zone-line: #dbe1d2; --card: #ffffff; --card-line: #d3dac9;
-      --ink: #1d2419; --muted: #5d6856; --accent: #4a6b35; --on-accent: #ffffff; --gap: #a3560f; --gap-soft: #fcefe0;
+      --page: #ffffff; --panel: #f4f6f0; --card: #ffffff; --line: #d3dac9;
+      --ink: #1d2419; --muted: #5d6856; --accent: #4a6b35; --mark: #dfead3; --on-accent: #ffffff; --gap: #a3560f;
     }
     @media (prefers-color-scheme: dark) {
       svg {
-        --page: #0d1117; --zone: #141a17; --zone-line: #2a342b; --card: #1b2320; --card-line: #364139;
-        --ink: #e8ede4; --muted: #a0ac99; --accent: #a3c585; --on-accent: #10160c; --gap: #eba65c; --gap-soft: #33261a;
+        --page: #0d1117; --panel: #141a17; --card: #1b2320; --line: #364139;
+        --ink: #e8ede4; --muted: #a0ac99; --accent: #a3c585; --mark: #2e3f27; --on-accent: #10160c; --gap: #eba65c;
       }
     }
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--ink); font-size: 14px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; }
-    .zone-title { font-size: 16px; font-weight: 650; }
+    .head { font-size: 18px; font-weight: 650; }
     .title { font-size: 15px; font-weight: 650; }
+    .strong { font-weight: 600; }
     .muted { fill: var(--muted); }
     .small { font-size: 13px; }
-    .strong { font-weight: 600; }
-    .gap-text { fill: var(--gap); font-weight: 600; }
     .middle { text-anchor: middle; }
     .end { text-anchor: end; }
     .page { fill: var(--page); }
-    .zone { fill: var(--zone); stroke: var(--zone-line); }
-    .card { fill: var(--card); stroke: var(--card-line); }
-    .card-gap { fill: var(--gap-soft); stroke: var(--gap); }
-    .rule { stroke: var(--card-line); }
-    .folder { fill: var(--accent); }
-    .badge { fill: var(--accent); }
-    .badge-gap { fill: var(--gap); }
-    .badge-text { fill: var(--on-accent); font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .panel { fill: var(--panel); stroke: var(--line); }
+    .card { fill: var(--card); stroke: var(--line); }
+    .sheet { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
+    .mark { fill: var(--mark); }
+    .fill { fill: var(--accent); }
+    .on-accent { fill: var(--on-accent); font-size: 12px; font-weight: 700; }
+    .faint { fill: var(--muted); }
+    .rule { stroke: var(--line); fill: none; }
     .arrow { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-    .arrow-gap { fill: none; stroke: var(--gap); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .tick { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .arrow-gap { fill: none; stroke: var(--gap); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 7; }
+    .arrow-gap-head { fill: none; stroke: var(--gap); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .gap { fill: var(--gap); font-weight: 600; }
   </style>
 
-  <rect class="page" width="1000" height="476" rx="14"/>
+  <rect class="page" width="1120" height="540" rx="14"/>
 
-  <rect class="zone" x="24" y="24" width="372" height="392" rx="14"/>
-  <text class="zone-title" x="48" y="57">Your knowledge repo</text>
-  <text class="muted small end" x="372" y="57">markdown on GitHub</text>
+  <text class="head" x="24" y="42">Your team curates</text>
+  <text class="muted" x="24" y="65">Decisions are reviewed like code</text>
+  <text class="head" x="372" y="42">The corpus holds your doctrine</text>
+  <text class="muted" x="372" y="65">Markdown in git, one folder per domain</text>
+  <text class="head" x="796" y="42">Agents work by it</text>
+  <text class="muted" x="796" y="65">Loaded when the work starts</text>
 
-  <rect class="card" x="48" y="74" width="324" height="168" rx="10"/>
-  <path class="rule" d="M48 130H372M48 186H372"/>
-  <g id="folders">
-    <path class="folder" d="M66 95h7l3 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H66a2 2 0 0 1-2-2V97a2 2 0 0 1 2-2z"/>
-    <path class="folder" d="M66 151h7l3 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H66a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z"/>
-    <path class="folder" d="M66 207h7l3 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H66a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z"/>
-  </g>
-  <text class="mono" x="100" y="107">testing/</text>
-  <text class="muted small end" x="354" y="107">one owner per domain</text>
-  <text class="mono" x="100" y="163">infrastructure/</text>
-  <text class="mono" x="100" y="219">observability/</text>
+  <rect class="card" x="24" y="88" width="252" height="76" rx="10"/>
+  <text class="strong" x="42" y="120">Someone writes it down</text>
+  <text class="muted small" x="42" y="143">an engineer, a lead or an agent</text>
 
-  <path class="arrow" d="M210 292V252M203 260l7-8 7 8"/>
-  <text class="muted small" x="226" y="276">merge</text>
+  <path class="arrow" d="M150 174V200M143 193l7 7 7-7"/>
 
-  <rect class="card" x="48" y="300" width="324" height="92" rx="10"/>
-  <text class="title" x="66" y="339">Pull request</text>
-  <text class="muted" x="66" y="363">Your team reviews it like code</text>
+  <rect class="card" x="24" y="210" width="252" height="210" rx="10"/>
+  <text class="muted small" x="42" y="240">Pull request</text>
+  <text class="title" x="42" y="268">Integration tests stay</text>
+  <text class="title" x="42" y="289">off the network</text>
+  <path class="rule" d="M42 311H258"/>
+  <path class="tick" d="M44 340l5 5 9-10"/>
+  <text x="70" y="345"><tspan class="mono">kaibo lint</tspan> passes</text>
+  <path class="tick" d="M44 372l5 5 9-10"/>
+  <text x="70" y="377">Domain owner approves</text>
+  <text class="muted small" x="42" y="404">Merging makes it doctrine</text>
 
-  <path class="arrow" d="M408 158H552M544 151l8 7-8 7"/>
-  <text class="mono strong middle" x="480" y="144">kaibo sync</text>
-  <text class="muted small middle" x="480" y="183">clone and local index</text>
+  <path class="arrow" d="M286 254H362M354 247l8 7-8 7"/>
+  <text class="small muted middle" x="324" y="242">merge</text>
 
-  <path class="arrow-gap" d="M552 346H408M416 339l-8 7 8 7"/>
-  <text class="muted small middle" x="480" y="332">opens the PR</text>
+  <rect class="panel" x="372" y="88" width="324" height="332" rx="10"/>
+  <path class="fill" d="M392 107h7l3 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-20a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z"/>
+  <text class="mono strong" x="424" y="120">testing/</text>
 
-  <rect class="zone" x="564" y="24" width="412" height="392" rx="14"/>
-  <text class="zone-title" x="588" y="57">Your coding agent</text>
-  <text class="muted small end" x="952" y="57">on your machine</text>
+  <rect class="sheet" x="390" y="138" width="288" height="184" rx="8"/>
+  <rect class="fill" x="406" y="153" width="46" height="20" rx="10"/>
+  <text class="on-accent middle" x="429" y="167.500">must</text>
+  <text class="muted small" x="462" y="168">binding standard</text>
+  <rect class="mark" x="402" y="184" width="176" height="46" rx="5"/>
+  <text class="title" x="408" y="202">Integration tests stay</text>
+  <text class="title" x="408" y="223">off the network</text>
+  <text x="408" y="253">Record responses, replay them.</text>
+  <text class="muted small" x="408" y="280">Why: a red build should mean</text>
+  <text class="muted small" x="408" y="299">the change is wrong.</text>
 
-  <rect class="card" x="588" y="74" width="364" height="78" rx="10"/>
-  <circle class="badge" cx="612" cy="101" r="11"/>
-  <text class="badge-text" x="612" y="105.500">1</text>
-  <text class="mono strong" x="634" y="105.500">kaibo doctrine testing</text>
-  <text class="muted" x="634" y="131">Load the standard before starting</text>
+  <path class="faint" d="M392 341h7l3 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-20a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z"/>
+  <text class="mono muted" x="424" y="354">infrastructure/</text>
+  <path class="faint" d="M392 379h7l3 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-20a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z"/>
+  <text class="mono muted" x="424" y="392">observability/</text>
 
-  <rect class="card" x="588" y="164" width="364" height="78" rx="10"/>
-  <circle class="badge" cx="612" cy="191" r="11"/>
-  <text class="badge-text" x="612" y="195.500">2</text>
-  <text class="mono strong" x="634" y="195.500">kaibo query "..."</text>
-  <text class="muted" x="634" y="221">Research a decision, cite the pages</text>
+  <path class="arrow" d="M706 254H786M778 247l8 7-8 7"/>
+  <text class="small muted middle" x="746" y="242">load</text>
 
-  <path class="arrow-gap" d="M770 252V292M763 284l7 8 7-8"/>
-  <text class="gap-text small" x="786" y="276">no answer: gap, exit 3</text>
+  <rect class="card" x="796" y="88" width="300" height="332" rx="10"/>
+  <circle class="faint" cx="814" cy="106" r="4"/><circle class="faint" cx="828" cy="106" r="4"/><circle class="faint" cx="842" cy="106" r="4"/>
+  <text class="muted small end" x="1078" y="111">agent session</text>
+  <path class="rule" d="M796 124H1096"/>
 
-  <rect class="card-gap" x="588" y="300" width="364" height="92" rx="10"/>
-  <circle class="badge-gap" cx="612" cy="334" r="11"/>
-  <text class="badge-text" x="612" y="338.500">3</text>
-  <text class="mono strong" x="634" y="338.500">kaibo contribute</text>
-  <text class="muted" x="634" y="364">Draft the missing page</text>
+  <text class="muted small" x="814" y="150">You</text>
+  <text x="814" y="171">Add tests for the payment client</text>
 
-  <text class="muted middle" x="500" y="450">Search runs locally. No server, no kaibo account, no API key.</text>
+  <text class="muted small" x="814" y="205">Agent runs</text>
+  <text class="mono strong" x="814" y="226">kaibo doctrine testing</text>
+  <rect class="mark" x="808" y="238" width="176" height="46" rx="5"/>
+  <text class="title" x="814" y="256">Integration tests stay</text>
+  <text class="title" x="814" y="277">off the network</text>
+
+  <text class="muted small" x="814" y="316">Agent</text>
+  <text x="814" y="337">I'll replay recorded responses</text>
+  <text x="814" y="357">instead of calling the live API.</text>
+  <path class="tick" d="M816 389l5 5 9-10"/>
+  <text class="strong" x="842" y="394">Built your team's way</text>
+
+  <path class="arrow-gap" d="M946 432V470H150V440"/>
+  <path class="arrow-gap-head" d="M143 438l7-8 7 8"/>
+  <text class="middle" x="548" y="503"><tspan class="gap">No answer in the corpus?</tspan> The agent reports the gap and drafts the page for review.</text>
 </svg>

@@ -27,15 +27,17 @@ a kind of work and to research it before they decide something.
 
 ## The loop
 
-![Your knowledge repo is synced to your machine, where the agent loads doctrine and queries it; a gap becomes a pull request your team reviews and merges.](docs/assets/how-kaibo-works.svg)
+![A decision becomes a pull request, passes kaibo lint and its domain owner, and merges into the corpus as doctrine. An agent starting work in that domain loads the page and follows it. A gap goes back to the team as a drafted page.](docs/assets/how-kaibo-works.svg)
 
-1. **Load.** Entering a kind of work (testing, deployment, observability), the agent
+1. **Curate.** Someone writes a decision down as a page. `kaibo lint` checks its
+   shape, the domain's owner reviews it, and merging makes it doctrine.
+2. **Load.** Entering a kind of work (testing, deployment, observability), the agent
    runs `kaibo doctrine <domain>` and starts from the agreed standard.
-2. **Research.** Before deciding something, it runs `kaibo query` and cites what it
+3. **Research.** Before deciding something, it runs `kaibo query` and cites what it
    found. kaibo retrieves; the agent writes the answer.
-3. **Fill the gap.** When there is no answer, kaibo says so with exit `3`, and the
-   agent drafts the missing page with `kaibo contribute`. It merges only after the
-   domain's owners review it.
+4. **Fill the gap.** When there is no answer, kaibo says so with exit `3`, and the
+   agent drafts the missing page with `kaibo contribute`. It goes through the same
+   review.
 
 > **Status: early release, used internally.** The verb surface is settling, and a
 > breaking change is called out in the [changelog](CHANGELOG.md).
