@@ -45,7 +45,7 @@ Read-only: it returns the domain inventory, the dedup candidates for that gist, 
 
 ### 3. Settle the ambiguities
 
-- **Content type**: choose from the three above. State your choice and a one-line reason.
+- **Content type**: choose from the five above. State your choice and a one-line reason.
 - **Domain**: match the knowledge against the inventory `plan` returned. If two domains are plausible, ask the user. No domain fitting at all is the new-domain case, not a dead end.
 - **Binding**: yes or no, by the test above. If yes, you also owe a severity and at least one action, and the page must state **exactly one** normative claim. Two claims means two pages: a contract returns one verdict per standard, so a page binding two claims produces a verdict nobody can read.
   - **severity**: `must` (always in scope) or `should` (included on request). It is a budget knob, not a scale to argue about.
